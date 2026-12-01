@@ -54,40 +54,6 @@ same people cut at two dates: the ten-year window slides with `-e`, and the
 random stream diverges after the earlier date. So the end date is pinned, and a
 hospital is given a past by cutting this one run by date.
 
-## What the post-processing does
-
-`src/node/synthea.ts`, for each chosen person:
-
-1. keeps the types each hospital's `hospital.json` lists, and drops the rest,
-   Claim and ExplanationOfBenefit among them;
-2. keeps only `laboratory` and `vital-signs` Observations, and a
-   DiagnosticReport only if it carries its text (`presentedForm`) or one of
-   its results is kept at the same hospital; each visit's note is a DocumentReference and a
-   DiagnosticReport, its text inline as base64 `text/plain`, as Synthea writes
-   it;
-3. splits a person at two hospitals by provider, and refuses a third; a record
-   of a visit goes to that visit's hospital, and the three kinds a hospital
-   reconciles at intake may be copied to the other (see "Versions");
-4. names each record `syn-` and 16 hex digits of SHA-256 of the hospital's
-   folder and Synthea's id, so each hospital has its own ids;
-5. turns `urn:uuid:` references into `Type/id`, removes those to records not
-   served there, keeps only the `type` and `display` of a conditional
-   reference, and inlines a Medication's code into the MedicationRequest that
-   referenced it;
-6. replaces every organization's and location's name with the hospital's, and
-   strips Synthea's digits from people's names, in a note's text too; names
-   each insurance company in a note by a fictional one (`Cascade Demo Health
-Plan A`, `B`, ... in the order of `removed.json`; Medicare, Medicaid and
-   Dual Eligible are kept, being no company); serves
-   every note `current` (Synthea marks each but a person's last
-   `superseded`, though a visit's note is not replaced by the next visit's);
-7. gives the Patient one identifier, the hospital's MRN, and removes Synthea's
-   identifiers and narratives from every record, and from the Patient the
-   extensions of `synthetichealth.github.io` (the quality- and
-   disability-adjusted life years are running totals at the end date, not
-   dated facts);
-8. writes one `history` Bundle per patient, one entry per line.
-
 ## Versions
 
 Every change a served record makes is dated by Synthea's own output. A record

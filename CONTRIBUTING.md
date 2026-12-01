@@ -1,37 +1,13 @@
 # Contributing to cascade-sandbox
 
-Thank you for helping. This repository holds pretend SMART on FHIR hospitals, for developing against a hospital with no
-account and no network. A hospital is a function from a `Request` to a `Response`, and nothing here imports a runtime
-package. [`README.md`](README.md) names the parts, [`rulings.md`](rulings.md) records each choice a hospital makes
-against FHIR and SMART, and [`CLAUDE.md`](CLAUDE.md) holds the rules a change here follows; read it before you add a
-test.
+[`rulings.md`](rulings.md) records each choice a hospital makes against FHIR and SMART, and [`CLAUDE.md`](CLAUDE.md)
+holds the rules a change here follows; read it before you add a test.
 
 Report a security problem privately, by email to contact@cascadeprotocol.org, never in a public issue. The hospitals are pretend and protect nothing, so a weakness in them is not one.
 
-## Set up
+## Checks
 
-You need Node.js 24 or newer and git.
-
-```sh
-git clone git@github.com:<you>/cascade-sandbox.git
-cd cascade-sandbox
-npm ci
-```
-
-`npm ci` also compiles the TypeScript.
-
-## Run the checks
-
-These are the commands CI runs.
-
-```sh
-npm run lint
-npm test
-```
-
-`npm run format` fixes what the formatting check in `npm run lint` finds. `npm test` runs in seconds, so run all of it.
-
-A third check holds `vocabulary/people/`, the copy of the vocabulary's hand-written people, to the vocabulary's
+A check holds `vocabulary/people/`, the copy of the vocabulary's hand-written people, to the vocabulary's
 `people/`. It reads [cascade-vocabulary](https://github.com/the-cascade-protocol/cascade-vocabulary) from the folder
 `CASCADE_VOCABULARY` names, else from `cascade-vocabulary` beside this repository; `npm run people` without `--check`
 copies it again.
@@ -44,25 +20,10 @@ npm run people -- --check
 in Docker and needs a network, so it is slow; CI runs it when a pull request touches the hospitals, the people, the
 vocabulary, the source or the validator.
 
-## What a pull request must pass
-
-CI runs on every pull request, and a red check is a reason not to merge.
-
-- **`check`**: `npm run lint` and `npm test`.
-- **`people`**: the people against the vocabulary's newest main, or the vocabulary pull request a `Depends-On:` line
-  names.
-- **`pack`**: packs the package, once `check` and `people` pass, with a `vocabulary.json` naming the vocabulary commit
-  `people` passed with. On `main`, `release` publishes it as the release `build-<commit>`; a push whose checks fail
-  publishes nothing. A hand-started release of an older commit is checked against today's vocabulary.
-- **`contract`**: the runtime's own tests of the rulings a sandbox change could break, run against your sandbox. See
-  "A change that spans two repositories".
-- **`validate-data`**: the HL7 validator, when the data changed. It is not a gate, but a failure in it is a real finding.
-
 ## Commits and pull requests
 
-Use conventional commits: `feat(route): ...`, `fix(loader): ...`. Do not put a closing keyword (`closes`, `fixes`,
-`resolves`) before an issue the pull request does not finish: GitHub closes it whatever the rest of the sentence says.
-How to write a test, what to pin and where a reason goes are in [`CLAUDE.md`](CLAUDE.md).
+Do not put a closing keyword (`closes`, `fixes`, `resolves`) before an issue the pull request does not finish: GitHub
+closes it whatever the rest of the sentence says.
 
 A choice the hospital makes against FHIR or SMART goes in [`rulings.md`](rulings.md), with the text it follows and the
 test that pins it.
